@@ -1,0 +1,22 @@
+# Portable runtime - distributed separately, not versioned
+python/
+tools/
+generated/
+
+# Local dev environments
+.venv/
+bsw_doc_env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local test/debug artifacts
+launch_log.txt
+test.pdf
+test.svg
+test.mmd
+
+# Secrets - never commit
+gcp-key.json
+*.json.key
