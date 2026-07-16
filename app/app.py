@@ -4,12 +4,24 @@ import logging
 import re
 import shutil
 import sys
+import os
 import zipfile
 from pathlib import Path
 
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent))
+if sys.platform == "win32" and hasattr(os, "add_dll_directory"):
+    _gtk3_bin = Path(__file__).resolve().parent.parent / "tools" / "gtk3" / "bin"
+    if _gtk3_bin.is_dir():
+        try:
+            os.add_dll_directory(str(_gtk3_bin))
+            print(f"[INFO] Registered GTK3 DLL directory: {_gtk3_bin}")
+        except OSError as _e:
+            print(f"[WARN] Failed to register GTK3 DLL directory: {_e}")
+    else:
+        print(f"[WARN] GTK3 bin folder not found at: {_gtk3_bin}")
+
 
 from modules.file_ingestion import (
     bundle_sources_batched,

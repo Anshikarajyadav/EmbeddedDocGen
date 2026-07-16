@@ -21,12 +21,6 @@ if not exist "%ROOT%tools\doxygen\doxygen.exe" (
     echo.
 )
 
-if not exist "%ROOT%tools\graphviz\bin\dot.exe" (
-    echo [WARNING] Graphviz not found in tools\graphviz\bin\
-    echo           Call graph rendering will be disabled.
-    echo.
-)
-
 if not exist "%ROOT%tools\node\node.exe" (
     echo [ERROR] Node.js not found in tools\node\
     echo         Mermaid diagrams cannot render without it.
@@ -75,8 +69,22 @@ if errorlevel 1 (
 echo.
 
 REM --- Build PATH with all portable tools ---
-set "PATH=%ROOT%tools\doxygen;%ROOT%tools\graphviz\bin;%ROOT%tools\node;%ROOT%tools\mmdc\node_modules\.bin;%ROOT%tools\gtk3\bin;%PATH%"
+set "PATH=%ROOT%tools\doxygen;%ROOT%tools\node;%ROOT%tools\mmdc\node_modules\.bin;%ROOT%tools\gtk3\bin;%PATH%"
 set "PYTHONNOUSERSITE=1"
+
+REM --- Explicitly point WeasyPrint's DLL loader at the GTK3 folder.
+REM     PATH alone isn't always enough for cffi/ffi.dlopen to resolve
+REM     GTK3's internal dependency chain on Windows - this env var makes
+REM     WeasyPrint call os.add_dll_directory() on this folder directly.
+REM     See: https://github.com/Kozea/WeasyPrint issues #589, #721, #1240 ---
+set "WEASYPRINT_DLL_DIRECTORIES=%ROOT%tools\gtk3\bin"
+
+REM --- Point Puppeteer (used internally by mmdc) at the portable Chromium
+REM     copy bundled inside tools\mmdc\.cache\puppeteer, instead of the
+REM     per-user %USERPROFILE%\.cache\puppeteer default - which wouldn't
+REM     exist on any machine other than the one mmdc was originally
+REM     installed on. ---
+set "PUPPETEER_CACHE_DIR=%ROOT%tools\mmdc\.cache\puppeteer"
 
 echo All checks passed. Launching EmbeddedDocGen...
 echo.
